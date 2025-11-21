@@ -2,6 +2,7 @@ package com.example.phq9assessment.service;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.util.*;
@@ -18,6 +19,9 @@ public class VoiceDetectionService {
     @Value("${ai.voice.api.endpoint:}")
     private String voiceApiEndpoint;
     
+    @Autowired(required = false)
+    private OpenSmileService openSmileService;
+    
     private final Gson gson = new Gson();
 
     public VoiceAnalysisResult analyzeVoiceFeatures(String audioBase64) {
@@ -27,19 +31,40 @@ public class VoiceDetectionService {
             result.setEmotionScore(0.0);
             result.setEmotionCategory("neutral");
             result.setConfidence(0.0);
+            result.setUsingOpenSmile(false);
             return result;
         }
 
         try {
+            // 优先使用OpenSMILE进行专业特征提取
+            if (openSmileService != null && openSmileService.isAvailable()) {
+                OpenSmileService.OpenSmileResult openSmileResult = openSmileService.extractFeatures(audioBase64);
+                
+                if (openSmileResult.isSuccess()) {
+                    // 使用OpenSMILE的结果
+                    result.setEmotionScore(openSmileResult.getDepressionScore());
+                    result.setEmotionCategory(openSmileResult.getDepressionLevel());
+                    result.setConfidence(0.95); // OpenSMILE更可靠
+                    result.setFeatures(openSmileResult.getFeatures());
+                    result.setUsingOpenSmile(true);
+                    result.setOpenSmileConfigType(openSmileResult.getConfigType());
+                    result.setFeatureCount(openSmileResult.getFeatureCount());
+                    return result;
+                }
+            }
+            
+            // Fallback到原有的简单特征提取方法
             double emotionScore = calculateEmotionFromAudio(audioBase64);
             result.setEmotionScore(emotionScore);
             result.setEmotionCategory(categorizeEmotion(emotionScore));
-            result.setConfidence(0.85);
+            result.setConfidence(0.70); // 简单方法置信度较低
             result.setFeatures(extractAudioFeatures(audioBase64));
+            result.setUsingOpenSmile(false);
         } catch (Exception e) {
             result.setEmotionScore(0.0);
             result.setEmotionCategory("error");
             result.setConfidence(0.0);
+            result.setUsingOpenSmile(false);
         }
         
         return result;
@@ -153,6 +178,9 @@ public class VoiceDetectionService {
         private String emotionCategory;
         private double confidence;
         private Map<String, Double> features;
+        private boolean usingOpenSmile;
+        private String openSmileConfigType;
+        private int featureCount;
 
         public double getEmotionScore() {
             return emotionScore;
@@ -184,6 +212,30 @@ public class VoiceDetectionService {
 
         public void setFeatures(Map<String, Double> features) {
             this.features = features;
+        }
+
+        public boolean isUsingOpenSmile() {
+            return usingOpenSmile;
+        }
+
+        public void setUsingOpenSmile(boolean usingOpenSmile) {
+            this.usingOpenSmile = usingOpenSmile;
+        }
+
+        public String getOpenSmileConfigType() {
+            return openSmileConfigType;
+        }
+
+        public void setOpenSmileConfigType(String openSmileConfigType) {
+            this.openSmileConfigType = openSmileConfigType;
+        }
+
+        public int getFeatureCount() {
+            return featureCount;
+        }
+
+        public void setFeatureCount(int featureCount) {
+            this.featureCount = featureCount;
         }
     }
 }

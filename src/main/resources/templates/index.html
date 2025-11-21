@@ -488,16 +488,28 @@
         <div th:if="${result.voiceAnalysis != null}" class="ai-insights">
             <h3>🎤 语音情感分析</h3>
             <div class="insight-card">
+                <div th:if="${result.voiceAnalysis.usingOpenSmile}" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 5px 10px; border-radius: 5px; display: inline-block; margin-bottom: 10px; font-size: 12px;">
+                    <strong>✨ OpenSMILE专业分析</strong> - <span th:text="${result.voiceAnalysis.openSmileConfigType}">-</span> (<span th:text="${result.voiceAnalysis.featureCount}">-</span>个特征)
+                </div>
                 <h4>语音情绪评分</h4>
                 <p>情感分数：<strong th:text="${#numbers.formatDecimal(result.voiceAnalysis.emotionScore, 1, 2)}">0</strong></p>
-                <p>情感类别：<strong th:text="${result.voiceAnalysis.emotionCategory}">-</strong></p>
+                <p th:if="${result.voiceAnalysis.usingOpenSmile}">抑郁风险等级：<strong th:text="${result.voiceAnalysis.emotionCategory}">-</strong></p>
+                <p th:unless="${result.voiceAnalysis.usingOpenSmile}">情感类别：<strong th:text="${result.voiceAnalysis.emotionCategory}">-</strong></p>
                 <p>识别置信度：<strong th:text="${#numbers.formatDecimal(result.voiceAnalysis.confidence * 100, 1, 1)} + '%'">-</strong></p>
                 <div th:if="${result.voiceAnalysis.features != null}">
-                    <small>
+                    <small th:if="${!result.voiceAnalysis.usingOpenSmile}">
                         音量：<span th:text="${#numbers.formatDecimal(result.voiceAnalysis.features.volume, 1, 2)}">-</span> |
                         音调：<span th:text="${#numbers.formatDecimal(result.voiceAnalysis.features.pitch, 1, 2)}">-</span> |
                         语速：<span th:text="${#numbers.formatDecimal(result.voiceAnalysis.features.pace, 1, 2)}">-</span>
                     </small>
+                    <div th:if="${result.voiceAnalysis.usingOpenSmile}" style="margin-top: 10px; background-color: #f9f9f9; padding: 10px; border-radius: 5px;">
+                        <small style="color: #666;">
+                            <strong>OpenSMILE声学特征提取：</strong><br/>
+                            已从语音中提取 <strong th:text="${result.voiceAnalysis.featureCount}">-</strong> 个专业声学特征，
+                            包括基频(F0)、响度、音质微扰(Jitter/Shimmer)、谐噪比(HNR)等关键指标，
+                            这些特征在临床研究中被广泛用于抑郁症和情绪障碍的辅助诊断。
+                        </small>
+                    </div>
                 </div>
             </div>
         </div>
