@@ -44,7 +44,20 @@ PHQ-9是一个广泛使用的抑郁症筛查工具，包含9个问题，基于DS
 - 识别抑郁、焦虑相关关键词
 - 情感得分可视化展示
 
-#### 3. **智能推荐系统**
+#### 3. **🎙️ OpenSMILE 专业语音特征提取** ⭐ 新功能
+- 集成业界标准的 [openSMILE](https://github.com/audeering/opensmile) 音频分析工具
+- 从语音中提取 88+ 专业声学特征（eGeMAPSv02 配置）
+- 关键特征包括：
+  - **基频 (F0)**: 检测音调单调性（抑郁症特征）
+  - **响度**: 识别低能量语音（疲劳、抑郁）
+  - **Jitter/Shimmer**: 音质微扰（压力、情绪不稳定）
+  - **谐噪比 (HNR)**: 声音质量评估
+  - **MFCC**: 全面的频谱特征
+- 基于临床研究的抑郁风险评分算法
+- 自动降级到内置方法（当 openSMILE 不可用时）
+- 详见 [OpenSMILE 集成指南](OPENSMILE_SETUP.md)
+
+#### 4. **智能推荐系统**
 - 基于答题模式的个性化干预建议
 - 包含10+类型的专业推荐
   - 睡眠改善、行为激活、正念冥想
@@ -53,21 +66,21 @@ PHQ-9是一个广泛使用的抑郁症筛查工具，包含9个问题，基于DS
 - 四级优先级分类（紧急/高/中/低）
 - 每个推荐包含具体实施方法
 
-#### 4. **异常检测系统**
+#### 5. **异常检测系统**
 - 自动检测答题模式异常
 - 识别不认真作答（全选同一选项）
 - 发现矛盾答案
 - 检测极端响应模式
 - 提高评估数据质量
 
-#### 5. **历史趋势分析**
+#### 6. **历史趋势分析**
 - 自动保存每次评估记录
 - 分析评分变化趋势（改善/稳定/恶化）
 - 使用线性回归预测下次评分
 - Chart.js可视化趋势图表
 - 支持多次评估对比
 
-#### 6. **用户聚类分析**
+#### 7. **用户聚类分析**
 - 基于答题模式智能分群
 - 五种风险群体分类
 - 每个群体对应定制化干预策略
@@ -85,6 +98,7 @@ PHQ-9是一个广泛使用的抑郁症筛查工具，包含9个问题，基于DS
 - **Apache Commons Math3** - 机器学习算法
 - **Apache Commons Text** - NLP文本处理
 - **Gson** - JSON处理
+- **openSMILE** - 专业音频特征提取（可选）
 
 ### 前端
 - **Thymeleaf** - 服务端模板引擎
@@ -111,6 +125,26 @@ mvn clean package
 # 运行应用
 mvn spring-boot:run
 ```
+
+### 🎙️ 可选：安装 openSMILE（语音分析增强）
+
+为了获得最佳的语音分析效果，推荐安装 openSMILE：
+
+```bash
+# Ubuntu/Debian
+git clone https://github.com/audeering/opensmile.git
+cd opensmile
+bash build.sh
+sudo cp build/progsrc/smilextract/SMILExtract /usr/local/bin/
+```
+
+然后在 `application.properties` 中启用：
+```properties
+ai.opensmile.enabled=true
+ai.opensmile.path=/usr/local/bin/SMILExtract
+```
+
+详细安装说明请参考 [OPENSMILE_SETUP.md](OPENSMILE_SETUP.md)
 
 或者直接运行打包好的jar：
 
@@ -196,7 +230,9 @@ src/main/java/com/example/phq9assessment/
     ├── SentimentAnalysisService.java   # NLP情感分析
     ├── MachineLearningService.java     # ML风险预测
     ├── AnomalyDetectionService.java    # 异常检测
-    └── RecommendationService.java      # 智能推荐
+    ├── RecommendationService.java      # 智能推荐
+    ├── VoiceDetectionService.java      # 语音情感检测
+    └── OpenSmileService.java           # OpenSMILE集成（新）
 
 src/main/resources/
 ├── templates/
@@ -253,6 +289,8 @@ AI分析结果：
 - [DSM-5抑郁症诊断标准](https://www.psychiatry.org/dsm5)
 - [Apache Commons Math](https://commons.apache.org/proper/commons-math/)
 - [Spring Boot官方文档](https://spring.io/projects/spring-boot)
+- [openSMILE GitHub](https://github.com/audeering/opensmile)
+- [eGeMAPS 特征集](https://sail.usc.edu/publications/files/eyben-preprinttaffc-2015.pdf)
 
 ## 🤝 贡献
 
@@ -267,8 +305,10 @@ AI分析结果：
 
 ## 📝 未来计划
 
-- [ ] 集成深度学习模型（TensorFlow/DL4J）
+- [x] ✅ 集成 openSMILE 专业音频特征提取
+- [ ] 深度学习模型集成（TensorFlow/DL4J）
 - [ ] 预训练中文BERT模型用于情感分析
+- [ ] 语音特征的深度学习分类器
 - [ ] 多用户系统和账号管理
 - [ ] 移动端适配和App开发
 - [ ] 专业医生审核系统
