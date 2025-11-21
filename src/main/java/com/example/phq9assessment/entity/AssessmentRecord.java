@@ -70,6 +70,12 @@ public class AssessmentRecord {
     
     @Column(name = "voice_emotion_score")
     private Double voiceEmotionScore;
+    
+    @Column(name = "motion_data", length = 5000)
+    private String motionData;
+    
+    @Column(name = "motion_overall_score")
+    private Double motionOverallScore;
 
     public AssessmentRecord() {
         this.createdAt = LocalDateTime.now();
@@ -242,5 +248,21 @@ public class AssessmentRecord {
 
     public void setVoiceEmotionScore(Double voiceEmotionScore) {
         this.voiceEmotionScore = voiceEmotionScore;
+    }
+    
+    public String getMotionData() {
+        return motionData;
+    }
+    
+    public void setMotionData(String motionData) {
+        this.motionData = motionData;
+    }
+    
+    public Double getMotionOverallScore() {
+        return motionOverallScore;
+    }
+    
+    public void setMotionOverallScore(Double motionOverallScore) {
+        this.motionOverallScore = motionOverallScore;
     }
 }

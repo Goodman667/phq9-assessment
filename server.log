@@ -1,0 +1,90 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------< [0;36mcom.example:phq9-assessment[0;1m >---------------------[m
+[[1;34mINFO[m] [1mBuilding phq9-assessment 0.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m>>> [0;32mspring-boot-maven-plugin:2.7.5:run[m [1m(default-cli)[0;1m > [0;1mtest-compile[m @ [36mphq9-assessment[0;1m >>>[m
+Downloading from aliyun-maven: https://maven.aliyun.com/repository/public/net/minidev/accessors-smart/2.4.8/accessors-smart-2.4.8.jar
+Downloading from aliyun-maven: https://maven.aliyun.com/repository/public/net/minidev/json-smart/2.4.8/json-smart-2.4.8.jar
+Downloading from aliyun-maven: https://maven.aliyun.com/repository/public/net/bytebuddy/byte-buddy-agent/1.12.18/byte-buddy-agent-1.12.18.jar
+Downloading from aliyun-maven: https://maven.aliyun.com/repository/public/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar
+Progress (1): 3.4/256 kBProgress (2): 3.4/256 kB | 4.1/30 kBProgress (2): 3.4/256 kB | 7.3/30 kBProgress (2): 3.4/256 kB | 11/30 kB Progress (3): 3.4/256 kB | 11/30 kB | 4.1/120 kBProgress (3): 7.5/256 kB | 11/30 kB | 4.1/120 kBProgress (3): 7.5/256 kB | 15/30 kB | 4.1/120 kBProgress (3): 12/256 kB | 15/30 kB | 4.1/120 kB Progress (3): 16/256 kB | 15/30 kB | 4.1/120 kBProgress (3): 20/256 kB | 15/30 kB | 4.1/120 kBProgress (3): 20/256 kB | 20/30 kB | 4.1/120 kBProgress (3): 20/256 kB | 24/30 kB | 4.1/120 kBProgress (3): 20/256 kB | 28/30 kB | 4.1/120 kBProgress (3): 20/256 kB | 30 kB | 4.1/120 kB   Progress (3): 20/256 kB | 30 kB | 8.2/120 kBProgress (3): 20/256 kB | 30 kB | 12/120 kB Progress (3): 20/256 kB | 30 kB | 16/120 kBProgress (3): 20/256 kB | 30 kB | 20/120 kBProgress (3): 20/256 kB | 30 kB | 25/120 kBProgress (3): 20/256 kB | 30 kB | 29/120 kBProgress (3): 20/256 kB | 30 kB | 33/120 kBProgress (4): 20/256 kB | 30 kB | 33/120 kB | 4.1/68 kBProgress (4): 24/256 kB | 30 kB | 33/120 kB | 4.1/68 kBProgress (4): 28/256 kB | 30 kB | 33/120 kB | 4.1/68 kBProgress (4): 28/256 kB | 30 kB | 33/120 kB | 6.3/68 kBProgress (4): 32/256 kB | 30 kB | 33/120 kB | 6.3/68 kBProgress (4): 36/256 kB | 30 kB | 33/120 kB | 6.3/68 kBProgress (4): 36/256 kB | 30 kB | 33/120 kB | 10/68 kB Progress (4): 36/256 kB | 30 kB | 33/120 kB | 14/68 kBProgress (4): 36/256 kB | 30 kB | 33/120 kB | 19/68 kBProgress (4): 36/256 kB | 30 kB | 33/120 kB | 23/68 kBProgress (4): 40/256 kB | 30 kB | 33/120 kB | 23/68 kBProgress (4): 44/256 kB | 30 kB | 33/120 kB | 23/68 kBProgress (4): 48/256 kB | 30 kB | 33/120 kB | 23/68 kBProgress (4): 53/256 kB | 30 kB | 33/120 kB | 23/68 kBProgress (4): 53/256 kB | 30 kB | 37/120 kB | 23/68 kBProgress (4): 53/256 kB | 30 kB | 41/120 kB | 23/68 kBProgress (4): 53/256 kB | 30 kB | 45/120 kB | 23/68 kBProgress (4): 53/256 kB | 30 kB | 49/120 kB | 23/68 kBProgress (4): 53/256 kB | 30 kB | 49/120 kB | 27/68 kBProgress (4): 53/256 kB | 30 kB | 49/120 kB | 31/68 kBProgress (4): 53/256 kB | 30 kB | 53/120 kB | 31/68 kBProgress (4): 53/256 kB | 30 kB | 57/120 kB | 31/68 kBProgress (4): 53/256 kB | 30 kB | 61/120 kB | 31/68 kBProgress (4): 53/256 kB | 30 kB | 66/120 kB | 31/68 kBProgress (4): 57/256 kB | 30 kB | 66/120 kB | 31/68 kBProgress (4): 61/256 kB | 30 kB | 66/120 kB | 31/68 kBProgress (4): 65/256 kB | 30 kB | 66/120 kB | 31/68 kBProgress (4): 65/256 kB | 30 kB | 66/120 kB | 35/68 kBProgress (4): 65/256 kB | 30 kB | 66/120 kB | 39/68 kBProgress (4): 69/256 kB | 30 kB | 66/120 kB | 39/68 kBProgress (4): 69/256 kB | 30 kB | 66/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 70/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 74/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 78/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 82/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 86/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 43/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 47/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 51/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 55/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 60/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 64/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 68/68 kBProgress (4): 69/256 kB | 30 kB | 90/120 kB | 68 kB   Progress (4): 69/256 kB | 30 kB | 94/120 kB | 68 kBProgress (4): 69/256 kB | 30 kB | 98/120 kB | 68 kBProgress (4): 69/256 kB | 30 kB | 102/120 kB | 68 kBProgress (4): 69/256 kB | 30 kB | 106/120 kB | 68 kBProgress (4): 73/256 kB | 30 kB | 106/120 kB | 68 kB                                                    Downloaded from aliyun-maven: https://maven.aliyun.com/repository/public/net/minidev/accessors-smart/2.4.8/accessors-smart-2.4.8.jar (30 kB at 65 kB/s)
+Progress (3): 77/256 kB | 106/120 kB | 68 kBProgress (3): 81/256 kB | 106/120 kB | 68 kBProgress (3): 85/256 kB | 106/120 kB | 68 kBProgress (3): 89/256 kB | 106/120 kB | 68 kBProgress (3): 94/256 kB | 106/120 kB | 68 kBProgress (3): 98/256 kB | 106/120 kB | 68 kBProgress (3): 102/256 kB | 106/120 kB | 68 kBProgress (3): 106/256 kB | 106/120 kB | 68 kBProgress (3): 110/256 kB | 106/120 kB | 68 kBProgress (3): 110/256 kB | 111/120 kB | 68 kBProgress (3): 110/256 kB | 115/120 kB | 68 kBProgress (3): 110/256 kB | 119/120 kB | 68 kBProgress (3): 110/256 kB | 120 kB | 68 kB    Progress (3): 114/256 kB | 120 kB | 68 kBProgress (3): 118/256 kB | 120 kB | 68 kBProgress (3): 122/256 kB | 120 kB | 68 kBProgress (3): 126/256 kB | 120 kB | 68 kBProgress (3): 130/256 kB | 120 kB | 68 kBProgress (3): 134/256 kB | 120 kB | 68 kBProgress (3): 139/256 kB | 120 kB | 68 kBProgress (3): 143/256 kB | 120 kB | 68 kBProgress (3): 147/256 kB | 120 kB | 68 kBProgress (3): 151/256 kB | 120 kB | 68 kBProgress (3): 155/256 kB | 120 kB | 68 kBProgress (3): 159/256 kB | 120 kB | 68 kBProgress (3): 163/256 kB | 120 kB | 68 kBProgress (3): 167/256 kB | 120 kB | 68 kBProgress (3): 171/256 kB | 120 kB | 68 kBProgress (3): 175/256 kB | 120 kB | 68 kBProgress (3): 180/256 kB | 120 kB | 68 kBProgress (3): 184/256 kB | 120 kB | 68 kBProgress (3): 188/256 kB | 120 kB | 68 kBProgress (3): 192/256 kB | 120 kB | 68 kBProgress (3): 196/256 kB | 120 kB | 68 kBProgress (3): 200/256 kB | 120 kB | 68 kBProgress (3): 204/256 kB | 120 kB | 68 kBProgress (3): 208/256 kB | 120 kB | 68 kBProgress (3): 212/256 kB | 120 kB | 68 kBProgress (3): 216/256 kB | 120 kB | 68 kBProgress (3): 220/256 kB | 120 kB | 68 kBProgress (3): 224/256 kB | 120 kB | 68 kBProgress (3): 228/256 kB | 120 kB | 68 kBProgress (3): 232/256 kB | 120 kB | 68 kBProgress (3): 236/256 kB | 120 kB | 68 kBProgress (3): 240/256 kB | 120 kB | 68 kBProgress (3): 244/256 kB | 120 kB | 68 kBProgress (3): 248/256 kB | 120 kB | 68 kBProgress (3): 253/256 kB | 120 kB | 68 kBProgress (3): 256 kB | 120 kB | 68 kB                                         Downloaded from aliyun-maven: https://maven.aliyun.com/repository/public/net/minidev/json-smart/2.4.8/json-smart-2.4.8.jar (120 kB at 248 kB/s)
+Downloaded from aliyun-maven: https://maven.aliyun.com/repository/public/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar (68 kB at 143 kB/s)
+Downloaded from aliyun-maven: https://maven.aliyun.com/repository/public/net/bytebuddy/byte-buddy-agent/1.12.18/byte-buddy-agent-1.12.18.jar (256 kB at 524 kB/s)
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.2.0:resources[m [1m(default-resources)[m @ [36mphq9-assessment[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered properties files.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] Copying 3 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.10.1:compile[m [1m(default-compile)[m @ [36mphq9-assessment[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:3.2.0:testResources[m [1m(default-testResources)[m @ [36mphq9-assessment[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered properties files.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/engine/project/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.10.1:testCompile[m [1m(default-testCompile)[m @ [36mphq9-assessment[0;1m ---[m
+[[1;34mINFO[m] Changes detected - recompiling the module!
+[[1;34mINFO[m] Compiling 1 source file to /home/engine/project/target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m<<< [0;32mspring-boot-maven-plugin:2.7.5:run[m [1m(default-cli)[0;1m < [0;1mtest-compile[m @ [36mphq9-assessment[0;1m <<<[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mspring-boot-maven-plugin:2.7.5:run[m [1m(default-cli)[m @ [36mphq9-assessment[0;1m ---[m
+[[1;34mINFO[m] Attaching agents: []
+15:40:05.049 [Thread-0] DEBUG org.springframework.boot.devtools.restart.classloader.RestartClassLoader - Created RestartClassLoader org.springframework.boot.devtools.restart.classloader.RestartClassLoader@4aa94141
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.7.5)
+
+2025-11-21 15:40:05.451  INFO 8218 --- [  restartedMain] c.e.p.Phq9AssessmentApplication          : Starting Phq9AssessmentApplication using Java 1.8.0_462 on engine-2b11ea39-0845-4df2-bed2-12e13d21f899-6867f89666-6fk6x with PID 8218 (/home/engine/project/target/classes started by engine in /home/engine/project)
+2025-11-21 15:40:05.452  INFO 8218 --- [  restartedMain] c.e.p.Phq9AssessmentApplication          : No active profile set, falling back to 1 default profile: "default"
+2025-11-21 15:40:05.511  INFO 8218 --- [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-11-21 15:40:05.512  INFO 8218 --- [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-11-21 15:40:06.109  INFO 8218 --- [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-11-21 15:40:06.189  INFO 8218 --- [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 69 ms. Found 2 JPA repository interfaces.
+2025-11-21 15:40:07.216  INFO 8218 --- [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 8080 (http)
+2025-11-21 15:40:07.229  INFO 8218 --- [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-11-21 15:40:07.230  INFO 8218 --- [  restartedMain] org.apache.catalina.core.StandardEngine  : Starting Servlet engine: [Apache Tomcat/9.0.68]
+2025-11-21 15:40:07.362  INFO 8218 --- [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-11-21 15:40:07.362  INFO 8218 --- [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1850 ms
+2025-11-21 15:40:07.391  INFO 8218 --- [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-11-21 15:40:07.640  INFO 8218 --- [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-11-21 15:40:07.669  INFO 8218 --- [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:phq9db'
+2025-11-21 15:40:08.009  INFO 8218 --- [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-11-21 15:40:08.198  INFO 8218 --- [  restartedMain] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.12.Final
+2025-11-21 15:40:08.438  INFO 8218 --- [  restartedMain] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-11-21 15:40:08.696  INFO 8218 --- [  restartedMain] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.H2Dialect
+2025-11-21 15:40:09.460  INFO 8218 --- [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-11-21 15:40:09.474  INFO 8218 --- [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-11-21 15:40:10.739  WARN 8218 --- [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-11-21 15:40:11.024  INFO 8218 --- [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2025-11-21 15:40:11.240  WARN 8218 --- [  restartedMain] org.thymeleaf.templatemode.TemplateMode  : [THYMELEAF][restartedMain] Template Mode 'HTML5' is deprecated. Using Template Mode 'HTML' instead.
+2025-11-21 15:40:11.611  INFO 8218 --- [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : LiveReload server is running on port 35729
+2025-11-21 15:40:11.653  INFO 8218 --- [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port(s): 8080 (http) with context path ''
+2025-11-21 15:40:11.663  INFO 8218 --- [  restartedMain] c.e.p.Phq9AssessmentApplication          : Started Phq9AssessmentApplication in 6.602 seconds (JVM running for 7.114)
+
+========================================
+🚀 智能PHQ-9评估系统启动成功！
+🤖 AI/ML功能已激活
+📊 访问地址: http://localhost:8080
+========================================
+
+2025-11-21 15:40:36.981  INFO 8218 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-11-21 15:40:36.982  INFO 8218 --- [ionShutdownHook] .SchemaDropperImpl$DelayedDropActionImpl : HHH000477: Starting delayed evictData of schema as part of SessionFactory shut-down'
+2025-11-21 15:40:37.369  WARN 8218 --- [ionShutdownHook] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-214]
+2025-11-21 15:40:37.370  INFO 8218 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-11-21 15:40:37.373  INFO 8218 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;31mBUILD FAILURE[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

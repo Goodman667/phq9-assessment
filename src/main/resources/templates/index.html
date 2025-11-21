@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智能多量表评估系统 - AI驱动</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.2.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.0.0/dist/pose-detection.min.js"></script>
     <script>
         window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     </script>
@@ -254,6 +256,23 @@
         .back-link:hover {
             transform: translateY(-2px);
         }
+        #motion-video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            margin: 10px auto;
+            display: block;
+        }
+        #motion-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        .motion-container {
+            position: relative;
+            display: inline-block;
+        }
     </style>
 </head>
 <body>
@@ -263,7 +282,7 @@
     <div th:if="${result == null}">
         <h1>🧠 智能多量表评估系统</h1>
         <p style="text-align: center;">
-            <span class="ai-badge">🤖 AI + 语音识别 + 在线AI驱动</span>
+            <span class="ai-badge">🤖 AI + 语音识别 + 动作捕捉 + 在线AI驱动</span>
         </p>
         
         <div class="form-group">
@@ -283,6 +302,9 @@
         <form action="/submit" method="post">
             <input type="hidden" id="questionnaireCode" name="questionnaireCode" value="PHQ-9">
             <input type="hidden" id="voiceAudio" name="voiceAudio" value="">
+            <input type="hidden" id="motionData" name="motionData" value="">
+            
+            <div id="questions-container">
             <div class="form-group">
                 <label>1. 做事时提不起劲或没有兴趣</label>
                 <div class="radio-group">
@@ -370,6 +392,22 @@
                     <div class="radio-option"><input type="radio" id="q9_1" name="q9" value="1"><label for="q9_1">有几天</label></div>
                     <div class="radio-option"><input type="radio" id="q9_2" name="q9" value="2"><label for="q9_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q9_3" name="q9" value="3"><label for="q9_3">几乎每天</label></div>
+                </div>
+            </div>
+            </div>
+            
+            <div class="sentiment-box">
+                <h3>🤸 动作捕捉分析（可选）</h3>
+                <p>点击下方按钮开启摄像头，按照指示完成动作，AI将分析您的动作协调性和反应速度：</p>
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button type="button" id="motion-start-btn" class="submit-btn" style="background-color: #667eea; flex: 1;">📹 开始动作捕捉</button>
+                    <button type="button" id="motion-stop-btn" class="submit-btn" style="background-color: #999; flex: 1; display: none;">⏹️ 停止捕捉</button>
+                </div>
+                <div id="motion-instruction" style="text-align: center; color: #667eea; font-weight: bold; font-size: 16px; margin: 10px 0;"></div>
+                <div id="motion-status" style="text-align: center; color: #666; font-size: 12px; margin: 10px 0;"></div>
+                <div class="motion-container" style="text-align: center; display: none;" id="motion-video-container">
+                    <video id="motion-video" autoplay playsinline></video>
+                    <canvas id="motion-canvas"></canvas>
                 </div>
             </div>
 
@@ -502,6 +540,32 @@
             </div>
         </div>
 
+        <!-- 动作捕捉分析结果 -->
+        <div th:if="${result.motionAnalysis != null}" class="ai-insights">
+            <h3>🤸 动作捕捉分析</h3>
+            <div class="insight-card">
+                <h4>运动能力评估</h4>
+                <p>动作类型：<strong th:text="${result.motionAnalysis.actionType}">-</strong></p>
+                <p>完成状态：<strong th:text="${result.motionAnalysis.actionCompleted ? '成功完成' : '未完成'}">-</strong></p>
+                <p>反应时间：<strong th:text="${#numbers.formatDecimal(result.motionAnalysis.reactionTime, 1, 2)} + '秒'">-</strong></p>
+                <p>综合评分：
+                    <span class="ml-risk-score" 
+                          th:classappend="${result.motionAnalysis.overallScore >= 0.8 ? 'risk-low' : (result.motionAnalysis.overallScore >= 0.6 ? 'risk-medium' : 'risk-high')}">
+                        <span th:text="${#numbers.formatDecimal(result.motionAnalysis.overallScore * 100, 1, 1)}">0</span>%
+                    </span>
+                </p>
+                <p>表现等级：<strong th:text="${result.motionAnalysis.performanceLevel}">-</strong></p>
+                <div th:if="${result.motionAnalysis.features != null}">
+                    <small>
+                        流畅度：<span th:text="${#numbers.formatDecimal(result.motionAnalysis.features.fluidityScore * 100, 1, 0)} + '%'">-</span> |
+                        准确度：<span th:text="${#numbers.formatDecimal(result.motionAnalysis.features.accuracyScore * 100, 1, 0)} + '%'">-</span> |
+                        稳定性：<span th:text="${#numbers.formatDecimal(result.motionAnalysis.features.stabilityScore * 100, 1, 0)} + '%'">-</span>
+                    </small>
+                </div>
+                <p style="margin-top: 10px; font-size: 14px; color: #666;" th:text="${result.motionAnalysis.cognitiveAssessment}">-</p>
+            </div>
+        </div>
+        
         <!-- 在线AI增强分析 -->
         <div th:if="${result.aiEnhancement != null and result.aiEnhancement.successful}" class="ai-insights">
             <h3>🌐 在线AI增强分析</h3>
@@ -666,13 +730,232 @@
         });
     }
 
-    function selectQuestionnaire(code, name) {
+    async function selectQuestionnaire(code, name) {
         questionnaireCodeInput.value = code;
         questionnaireSelect.value = code;
         searchResults.style.display = 'none';
         searchInput.value = '';
+        
+        await loadQuestionnaireQuestions(code);
+    }
+    
+    async function loadQuestionnaireQuestions(code) {
+        try {
+            const response = await fetch(`/questionnaire/${code}`);
+            const questionnaire = await response.json();
+            
+            if (questionnaire && questionnaire.questions) {
+                const questions = JSON.parse(questionnaire.questions);
+                const container = document.getElementById('questions-container');
+                container.innerHTML = '';
+                
+                questions.forEach((q, index) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'form-group';
+                    questionDiv.innerHTML = `
+                        <label>${q.id}. ${q.text}</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="q${q.id}_0" name="q${q.id}" value="0" required>
+                                <label for="q${q.id}_0">完全没有</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q${q.id}_1" name="q${q.id}" value="1">
+                                <label for="q${q.id}_1">有几天</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q${q.id}_2" name="q${q.id}" value="2">
+                                <label for="q${q.id}_2">一半以上</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="q${q.id}_3" name="q${q.id}" value="3">
+                                <label for="q${q.id}_3">几乎每天</label>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(questionDiv);
+                });
+            }
+        } catch (err) {
+            console.error('加载量表题目失败:', err);
+        }
+    }
+    
+    let detector;
+    let videoStream;
+    let capturedPoses = [];
+    let motionStartTime;
+    let currentActionType;
+    let actionCompleted = false;
+    
+    const motionStartBtn = document.getElementById('motion-start-btn');
+    const motionStopBtn = document.getElementById('motion-stop-btn');
+    const motionStatus = document.getElementById('motion-status');
+    const motionInstruction = document.getElementById('motion-instruction');
+    const motionVideoContainer = document.getElementById('motion-video-container');
+    const motionVideo = document.getElementById('motion-video');
+    const motionCanvas = document.getElementById('motion-canvas');
+    const motionDataInput = document.getElementById('motionData');
+    
+    if (motionStartBtn) {
+        motionStartBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            await startMotionCapture();
+        });
+        
+        motionStopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            stopMotionCapture();
+        });
+    }
+    
+    async function startMotionCapture() {
+        try {
+            motionStatus.textContent = '正在初始化摄像头...';
+            
+            videoStream = await navigator.mediaDevices.getUserMedia({ 
+                video: { width: 640, height: 480 } 
+            });
+            motionVideo.srcObject = videoStream;
+            motionVideoContainer.style.display = 'block';
+            
+            motionStatus.textContent = '正在加载姿态检测模型...';
+            
+            if (!detector) {
+                detector = await poseDetection.createDetector(
+                    poseDetection.SupportedModels.MoveNet,
+                    { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
+                );
+            }
+            
+            const actions = ['raise_hand', 'touch_nose', 'wave', 'nod'];
+            currentActionType = actions[Math.floor(Math.random() * actions.length)];
+            
+            const actionInstructions = {
+                'raise_hand': '请举起一只手到头部以上',
+                'touch_nose': '请用手触摸鼻子',
+                'wave': '请向摄像头挥手（左右摆动）',
+                'nod': '请点头（上下移动头部）'
+            };
+            
+            motionInstruction.textContent = actionInstructions[currentActionType];
+            motionStatus.textContent = '准备开始...';
+            
+            motionStartBtn.style.display = 'none';
+            motionStopBtn.style.display = 'block';
+            
+            capturedPoses = [];
+            actionCompleted = false;
+            motionStartTime = Date.now();
+            
+            setTimeout(() => {
+                motionStatus.textContent = '开始检测！请完成指定动作...';
+                detectPose();
+            }, 2000);
+            
+        } catch (err) {
+            motionStatus.textContent = '❌ 启动失败：' + err.message;
+            console.error(err);
+        }
+    }
+    
+    async function detectPose() {
+        if (!detector || !videoStream) return;
+        
+        try {
+            const poses = await detector.estimatePoses(motionVideo);
+            
+            if (poses && poses.length > 0) {
+                const pose = poses[0];
+                capturedPoses.push({
+                    timestamp: Date.now(),
+                    keypoints: pose.keypoints.map(kp => ({
+                        x: kp.x,
+                        y: kp.y,
+                        score: kp.score,
+                        name: kp.name
+                    }))
+                });
+                
+                if (!actionCompleted && checkActionCompletion(currentActionType, pose)) {
+                    actionCompleted = true;
+                    const reactionTime = (Date.now() - motionStartTime) / 1000;
+                    motionStatus.textContent = `✅ 动作完成！用时：${reactionTime.toFixed(2)}秒`;
+                    
+                    setTimeout(() => {
+                        stopMotionCapture();
+                    }, 1000);
+                }
+            }
+            
+            if (videoStream) {
+                setTimeout(() => detectPose(), 100);
+            }
+            
+        } catch (err) {
+            console.error('姿态检测错误:', err);
+        }
+    }
+    
+    function checkActionCompletion(actionType, pose) {
+        const keypoints = pose.keypoints;
+        const getKeypoint = (name) => keypoints.find(kp => kp.name === name);
+        
+        const nose = getKeypoint('nose');
+        const leftWrist = getKeypoint('left_wrist');
+        const rightWrist = getKeypoint('right_wrist');
+        
+        if (!nose || !leftWrist || !rightWrist) return false;
+        
+        switch (actionType) {
+            case 'raise_hand':
+                return leftWrist.y < nose.y || rightWrist.y < nose.y;
+            
+            case 'touch_nose':
+                const leftDist = Math.sqrt(Math.pow(nose.x - leftWrist.x, 2) + Math.pow(nose.y - leftWrist.y, 2));
+                const rightDist = Math.sqrt(Math.pow(nose.x - rightWrist.x, 2) + Math.pow(nose.y - rightWrist.y, 2));
+                return leftDist < 50 || rightDist < 50;
+            
+            case 'wave':
+            case 'nod':
+                return capturedPoses.length > 30;
+            
+            default:
+                return false;
+        }
+    }
+    
+    function stopMotionCapture() {
+        if (videoStream) {
+            videoStream.getTracks().forEach(track => track.stop());
+            videoStream = null;
+        }
+        
+        if (capturedPoses.length > 0) {
+            const reactionTime = actionCompleted 
+                ? (capturedPoses[capturedPoses.length - 1].timestamp - motionStartTime) / 1000
+                : 10.0;
+            
+            const motionData = {
+                actionType: currentActionType,
+                actionCompleted: actionCompleted,
+                reactionTime: reactionTime,
+                poses: capturedPoses.slice(0, 50)
+            };
+            
+            motionDataInput.value = JSON.stringify(motionData);
+            motionStatus.textContent = '✅ 动作捕捉完成，数据已保存';
+        } else {
+            motionStatus.textContent = '⚠️ 未捕获到有效数据';
+        }
+        
+        motionVideoContainer.style.display = 'none';
+        motionInstruction.textContent = '';
+        motionStartBtn.style.display = 'block';
+        motionStopBtn.style.display = 'none';
     }
 </script>
 
 </body>
 </html>
+
