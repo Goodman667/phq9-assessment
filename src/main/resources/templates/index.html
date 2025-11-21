@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智能PHQ-9抑郁风险评估 - AI驱动</title>
+    <title>智能多量表评估系统 - AI驱动</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script>
+        window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    </script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -258,13 +261,28 @@
 <div class="container">
     <!-- 评估表单 -->
     <div th:if="${result == null}">
-        <h1>🧠 智能PHQ-9抑郁风险评估</h1>
+        <h1>🧠 智能多量表评估系统</h1>
         <p style="text-align: center;">
-            <span class="ai-badge">🤖 AI + 机器学习驱动</span>
+            <span class="ai-badge">🤖 AI + 语音识别 + 在线AI驱动</span>
         </p>
+        
+        <div class="form-group">
+            <label for="questionnaire-select">📋 选择评估量表：</label>
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <select id="questionnaire-select" style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;">
+                    <option value="">-- 搜索或选择量表 --</option>
+                    <option th:each="q : ${questionnaires}" th:value="${q.code}" th:text="${q.name + ' (' + q.totalQuestions + '题)'}"></option>
+                </select>
+                <input type="text" id="search-input" placeholder="搜索量表..." style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px;">
+            </div>
+            <div id="search-results" style="display: none; background-color: #f5f5f5; border-radius: 6px; max-height: 200px; overflow-y: auto; margin-bottom: 10px;"></div>
+        </div>
+        
         <p style="text-align: center;">在过去的两周里，您是否经常受到以下问题的困扰？请选择最符合您情况的选项。</p>
         
         <form action="/submit" method="post">
+            <input type="hidden" id="questionnaireCode" name="questionnaireCode" value="PHQ-9">
+            <input type="hidden" id="voiceAudio" name="voiceAudio" value="">
             <div class="form-group">
                 <label>1. 做事时提不起劲或没有兴趣</label>
                 <div class="radio-group">
@@ -356,7 +374,18 @@
             </div>
 
             <div class="sentiment-box">
-                <h3>💬 AI情感分析（可选）</h3>
+                <h3>🎤 语音情感分析（可选）</h3>
+                <p>点击下方按钮录制语音，AI将分析您的语调和情绪：</p>
+                <div style="display: flex; gap: 10px; margin: 15px 0;">
+                    <button type="button" id="voice-record-btn" class="submit-btn" style="background-color: #667eea; flex: 1;">🎤 开始录音</button>
+                    <button type="button" id="voice-stop-btn" class="submit-btn" style="background-color: #999; flex: 1; display: none;">⏹️ 停止录音</button>
+                </div>
+                <div id="voice-status" style="text-align: center; color: #666; font-size: 12px; margin: 10px 0;"></div>
+                <audio id="voice-playback" controls style="width: 100%; margin: 10px 0; display: none;"></audio>
+            </div>
+
+            <div class="sentiment-box">
+                <h3>💬 文字情感分析（可选）</h3>
                 <p>请用您自己的话描述一下您最近的感受和心情，我们的AI将分析您的文字情感：</p>
                 <textarea name="sentimentText" placeholder="例如：最近总是感觉很累，对什么都提不起兴趣，晚上也睡不好..."></textarea>
             </div>
@@ -455,6 +484,37 @@
             </div>
         </div>
 
+        <!-- 语音分析结果 -->
+        <div th:if="${result.voiceAnalysis != null}" class="ai-insights">
+            <h3>🎤 语音情感分析</h3>
+            <div class="insight-card">
+                <h4>语音情绪评分</h4>
+                <p>情感分数：<strong th:text="${#numbers.formatDecimal(result.voiceAnalysis.emotionScore, 1, 2)}">0</strong></p>
+                <p>情感类别：<strong th:text="${result.voiceAnalysis.emotionCategory}">-</strong></p>
+                <p>识别置信度：<strong th:text="${#numbers.formatDecimal(result.voiceAnalysis.confidence * 100, 1, 1)} + '%'">-</strong></p>
+                <div th:if="${result.voiceAnalysis.features != null}">
+                    <small>
+                        音量：<span th:text="${#numbers.formatDecimal(result.voiceAnalysis.features.volume, 1, 2)}">-</span> |
+                        音调：<span th:text="${#numbers.formatDecimal(result.voiceAnalysis.features.pitch, 1, 2)}">-</span> |
+                        语速：<span th:text="${#numbers.formatDecimal(result.voiceAnalysis.features.pace, 1, 2)}">-</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 在线AI增强分析 -->
+        <div th:if="${result.aiEnhancement != null and result.aiEnhancement.successful}" class="ai-insights">
+            <h3>🌐 在线AI增强分析</h3>
+            <div class="insight-card">
+                <h4>智能推理分析</h4>
+                <p>供应商：<strong th:text="${result.aiEnhancement.provider}">-</strong>
+                   <span th:if="${result.aiEnhancement.onlineAnalysis}" style="color: #4CAF50; font-size: 12px;">(在线)</span>
+                   <span th:unless="${result.aiEnhancement.onlineAnalysis}" style="color: #FF9800; font-size: 12px;">(本地)</span>
+                </p>
+                <p th:text="${result.aiEnhancement.enhancedAnalysis}">-</p>
+            </div>
+        </div>
+
         <!-- 高风险警告 -->
         <div th:if="${result.highRisk}" class="alert-box">
             <strong>⚠️ 重要提醒：检测到高风险信号</strong>
@@ -504,6 +564,114 @@
             }
         }
     });
+</script>
+
+<script>
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+
+    const recordBtn = document.getElementById('voice-record-btn');
+    const stopBtn = document.getElementById('voice-stop-btn');
+    const statusDiv = document.getElementById('voice-status');
+    const playback = document.getElementById('voice-playback');
+    const voiceAudioInput = document.getElementById('voiceAudio');
+
+    if (recordBtn) {
+        recordBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const base64Audio = reader.result.split(',')[1];
+                        voiceAudioInput.value = base64Audio;
+                        
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        playback.src = audioUrl;
+                        playback.style.display = 'block';
+                        statusDiv.textContent = '✅ 录音完成，已保存';
+                    };
+                    reader.readAsDataURL(audioBlob);
+                    
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                recordBtn.style.display = 'none';
+                stopBtn.style.display = 'block';
+                isRecording = true;
+                statusDiv.textContent = '🔴 正在录音...';
+            } catch (err) {
+                statusDiv.textContent = '❌ 无法访问麦克风：' + err.message;
+            }
+        });
+
+        stopBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                recordBtn.style.display = 'block';
+                stopBtn.style.display = 'none';
+                isRecording = false;
+            }
+        });
+    }
+
+    const searchInput = document.getElementById('search-input');
+    const questionnaireSelect = document.getElementById('questionnaire-select');
+    const searchResults = document.getElementById('search-results');
+    const questionnaireCodeInput = document.getElementById('questionnaireCode');
+
+    if (searchInput && questionnaireSelect) {
+        searchInput.addEventListener('input', async (e) => {
+            const keyword = e.target.value.trim();
+            if (keyword.length === 0) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            try {
+                const response = await fetch('/search-questionnaires?keyword=' + encodeURIComponent(keyword));
+                const questionnaires = await response.json();
+                
+                if (questionnaires.length > 0) {
+                    searchResults.innerHTML = questionnaires.map(q => 
+                        `<div style="padding: 10px; border-bottom: 1px solid #ddd; cursor: pointer; hover: background-color: #efefef;" 
+                              onclick="selectQuestionnaire('${q.code}', '${q.name}')">${q.name} (${q.totalQuestions}题)</div>`
+                    ).join('');
+                    searchResults.style.display = 'block';
+                } else {
+                    searchResults.innerHTML = '<div style="padding: 10px; color: #999;">未找到匹配的量表</div>';
+                    searchResults.style.display = 'block';
+                }
+            } catch (err) {
+                console.error('搜索失败:', err);
+            }
+        });
+
+        questionnaireSelect.addEventListener('change', (e) => {
+            if (e.target.value) {
+                selectQuestionnaire(e.target.value, e.target.options[e.target.selectedIndex].text);
+            }
+        });
+    }
+
+    function selectQuestionnaire(code, name) {
+        questionnaireCodeInput.value = code;
+        questionnaireSelect.value = code;
+        searchResults.style.display = 'none';
+        searchInput.value = '';
+    }
 </script>
 
 </body>
