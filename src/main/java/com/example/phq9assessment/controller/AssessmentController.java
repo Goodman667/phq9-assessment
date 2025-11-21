@@ -1,18 +1,41 @@
 package com.example.phq9assessment.controller;
 
 import com.example.phq9assessment.model.AssessmentResult;
+import com.example.phq9assessment.entity.AssessmentRecord;
+import com.example.phq9assessment.repository.AssessmentRecordRepository;
+import com.example.phq9assessment.service.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import javax.servlet.http.HttpSession;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
 @Controller
 public class AssessmentController {
 
+    @Autowired
+    private AssessmentRecordRepository assessmentRecordRepository;
+    
+    @Autowired
+    private SentimentAnalysisService sentimentAnalysisService;
+    
+    @Autowired
+    private MachineLearningService machineLearningService;
+    
+    @Autowired
+    private AnomalyDetectionService anomalyDetectionService;
+    
+    @Autowired
+    private RecommendationService recommendationService;
+
     @GetMapping("/")
     public String showForm(Model model) {
-        // 每次访问首页时，都确保是全新的表单
         return "index";
     }
 
@@ -23,13 +46,20 @@ public class AssessmentController {
             @RequestParam("q5") int q5, @RequestParam("q6") int q6,
             @RequestParam("q7") int q7, @RequestParam("q8") int q8,
             @RequestParam("q9") int q9,
+            @RequestParam(value = "sentimentText", required = false, defaultValue = "") String sentimentText,
+            HttpSession session,
             Model model) {
 
-        // 1. 计算总分
-        int totalScore = q1 + q2 + q3 + q4 + q5 + q6 + q7 + q8 + q9;
+        String userId = (String) session.getAttribute("userId");
+        if (userId == null) {
+            userId = UUID.randomUUID().toString();
+            session.setAttribute("userId", userId);
+        }
 
-        // 2. 判断风险等级
-        String level = "minimal"; // 默认为最小风险
+        int totalScore = q1 + q2 + q3 + q4 + q5 + q6 + q7 + q8 + q9;
+        int[] answers = {q1, q2, q3, q4, q5, q6, q7, q8, q9};
+
+        String level = "minimal";
         if (totalScore >= 5 && totalScore <= 9) {
             level = "mild";
         } else if (totalScore >= 10 && totalScore <= 14) {
@@ -40,7 +70,6 @@ public class AssessmentController {
             level = "severe";
         }
 
-        // 映射等级到中文显示
         String levelText;
         switch(level) {
             case "minimal": levelText = "无抑郁症状"; break;
@@ -51,11 +80,65 @@ public class AssessmentController {
             default: levelText = "未知"; break;
         }
 
-        // 3. 智能生成个性化建议
+        SentimentAnalysisService.SentimentAnalysisResult sentimentResult = 
+            sentimentAnalysisService.analyzeSentiment(sentimentText);
+
+        double mlRiskScore = machineLearningService.calculateRiskScore(
+            answers, sentimentText, sentimentResult.getScore()
+        );
+
+        String mlRiskLevel;
+        if (mlRiskScore < 0.2) {
+            mlRiskLevel = "低风险";
+        } else if (mlRiskScore < 0.4) {
+            mlRiskLevel = "较低风险";
+        } else if (mlRiskScore < 0.6) {
+            mlRiskLevel = "中等风险";
+        } else if (mlRiskScore < 0.8) {
+            mlRiskLevel = "较高风险";
+        } else {
+            mlRiskLevel = "高风险";
+        }
+
+        AnomalyDetectionService.AnomalyDetectionResult anomalyResult = 
+            anomalyDetectionService.detectAnomalies(answers);
+
+        List<RecommendationService.Recommendation> recommendations = 
+            recommendationService.generateRecommendations(
+                answers, totalScore, sentimentResult.getSentiment()
+            );
+
+        MachineLearningService.ClusterResult clusterResult = 
+            machineLearningService.clusterUser(answers, mlRiskScore);
+
+        List<AssessmentRecord> historicalRecords = 
+            assessmentRecordRepository.findByUserIdOrderByCreatedAtDesc(userId);
+        
+        MachineLearningService.TrendAnalysis trendAnalysis = 
+            machineLearningService.analyzeTrend(historicalRecords);
+
+        AssessmentRecord record = new AssessmentRecord();
+        record.setUserId(userId);
+        record.setQ1(q1);
+        record.setQ2(q2);
+        record.setQ3(q3);
+        record.setQ4(q4);
+        record.setQ5(q5);
+        record.setQ6(q6);
+        record.setQ7(q7);
+        record.setQ8(q8);
+        record.setQ9(q9);
+        record.setTotalScore(totalScore);
+        record.setLevel(level);
+        record.setSentimentText(sentimentText);
+        record.setSentimentScore(sentimentResult.getScore());
+        record.setMlRiskScore(mlRiskScore);
+        record.setAnomalyDetected(anomalyResult.isAnomalous());
+        assessmentRecordRepository.save(record);
+
         StringBuilder suggestionBuilder = new StringBuilder();
         suggestionBuilder.append("根据您的具体回答，我们为您生成了以下个性化建议：\n\n");
 
-        // 根据特定高分项添加针对性建议
         if (q1 >= 2 || q2 >= 2) {
             suggestionBuilder.append("• 【情绪与动力】您在情绪或做事的动力上遇到较多挑战。尝试进行一些能带来即时成就感的微小活动，如整理书桌、完成一个小任务。规律的日照和轻运动也很有帮助。\n");
         }
@@ -69,10 +152,9 @@ public class AssessmentController {
             suggestionBuilder.append("• 【自我评价】请记住，您当前的感受是疾病的一部分，而不是您本身的事实。尝试对自己宽容一些，避免自我批评。与信任的朋友或家人聊一聊可能会让您感觉好一些。\n");
         }
         if (q7 >= 2) {
-            suggestionBuilder.append("• 【专注力】专注力下降是常见症状。在做重要事情时，可以尝试“番茄工作法”（工作25分钟，休息5分钟），将大任务分解成小步骤来完成。\n");
+            suggestionBuilder.append("• 【专注力】专注力下降是常见症状。在做重要事情时，可以尝试\"番茄工作法\"（工作25分钟，休息5分钟），将大任务分解成小步骤来完成。\n");
         }
 
-        // 根据总体风险等级给出总体建议
         if (totalScore <= 4) {
             suggestionBuilder.append("\n🎉 您的整体状态很健康！继续保持积极的生活方式和乐观的心态。");
         } else if (totalScore <= 14) {
@@ -81,21 +163,30 @@ public class AssessmentController {
             suggestionBuilder.append("\n🚨 您的状况需要专业支持。我们强烈建议您尽快寻求心理医生或精神科医生的帮助，进行专业的诊断和治疗。这不是个人意志能轻易解决的，寻求医疗帮助是明智且必要的。");
         }
 
-        // 4. 检查高风险项（问题9）
         boolean highRisk = (q9 > 0);
 
-        // 5. 创建结果对象
         AssessmentResult result = new AssessmentResult();
         result.setTotalScore(totalScore);
         result.setLevel(level);
         result.setLevelText(levelText);
         result.setSuggestion(suggestionBuilder.toString());
         result.setHighRisk(highRisk);
+        result.setMlRiskScore(mlRiskScore);
+        result.setMlRiskLevel(mlRiskLevel);
+        result.setSentimentAnalysis(sentimentResult);
+        result.setRecommendations(recommendations);
+        result.setTrendAnalysis(trendAnalysis);
+        result.setClusterResult(clusterResult);
+        result.setAnomalyDetection(anomalyResult);
+        result.setHasHistoricalData(historicalRecords.size() > 0);
+        result.setHistoricalScores(
+            historicalRecords.stream()
+                .map(AssessmentRecord::getTotalScore)
+                .collect(Collectors.toList())
+        );
 
-        // 6. 将结果传递给前端
         model.addAttribute("result", result);
 
-        // 返回到index页面，但这次会显示结果
         return "index";
     }
 }
