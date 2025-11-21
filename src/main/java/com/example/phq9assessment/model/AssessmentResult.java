@@ -6,6 +6,7 @@ import com.example.phq9assessment.service.SentimentAnalysisService;
 import com.example.phq9assessment.service.AnomalyDetectionService;
 import com.example.phq9assessment.service.VoiceDetectionService;
 import com.example.phq9assessment.service.OnlineAIService;
+import com.example.phq9assessment.service.MotionCaptureService;
 
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class AssessmentResult {
     private VoiceDetectionService.VoiceAnalysisResult voiceAnalysis;
     private OnlineAIService.AIEnhancementResult aiEnhancement;
     private String questionnaireCode;
+    private MotionCaptureService.MotionAnalysisResult motionAnalysis;
 
     public int getTotalScore() {
         return totalScore;
@@ -165,5 +167,13 @@ public class AssessmentResult {
 
     public void setQuestionnaireCode(String questionnaireCode) {
         this.questionnaireCode = questionnaireCode;
+    }
+    
+    public MotionCaptureService.MotionAnalysisResult getMotionAnalysis() {
+        return motionAnalysis;
+    }
+    
+    public void setMotionAnalysis(MotionCaptureService.MotionAnalysisResult motionAnalysis) {
+        this.motionAnalysis = motionAnalysis;
     }
 }

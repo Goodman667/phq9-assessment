@@ -34,6 +34,9 @@ public class Questionnaire {
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+    
+    @Column(name = "questions", length = 10000)
+    private String questions;
 
     public Questionnaire() {
         this.createdAt = LocalDateTime.now();
@@ -49,6 +52,12 @@ public class Questionnaire {
         this.category = category;
         this.totalQuestions = totalQuestions;
         this.maxScore = maxScore;
+    }
+    
+    public Questionnaire(String code, String name, String description, String category, 
+                        Integer totalQuestions, Integer maxScore, String questions) {
+        this(code, name, description, category, totalQuestions, maxScore);
+        this.questions = questions;
     }
 
     public Long getId() {
@@ -121,5 +130,13 @@ public class Questionnaire {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public String getQuestions() {
+        return questions;
+    }
+    
+    public void setQuestions(String questions) {
+        this.questions = questions;
     }
 }

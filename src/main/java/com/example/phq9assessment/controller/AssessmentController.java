@@ -45,6 +45,9 @@ public class AssessmentController {
     
     @Autowired
     private OnlineAIService onlineAIService;
+    
+    @Autowired
+    private MotionCaptureService motionCaptureService;
 
     @GetMapping("/")
     public String showForm(Model model) {
@@ -60,6 +63,12 @@ public class AssessmentController {
     public List<Questionnaire> searchQuestionnaires(@RequestParam(required = false) String keyword) {
         return questionnaireService.searchQuestionnaires(keyword);
     }
+    
+    @GetMapping("/questionnaire/{code}")
+    @ResponseBody
+    public Questionnaire getQuestionnaireByCode(@PathVariable String code) {
+        return questionnaireService.getQuestionnaireByCode(code).orElse(null);
+    }
 
     @PostMapping("/submit")
     public String handleSubmit(
@@ -71,6 +80,7 @@ public class AssessmentController {
             @RequestParam(value = "sentimentText", required = false, defaultValue = "") String sentimentText,
             @RequestParam(value = "voiceAudio", required = false) String voiceAudio,
             @RequestParam(value = "questionnaireCode", required = false, defaultValue = "PHQ-9") String questionnaireCode,
+            @RequestParam(value = "motionData", required = false) String motionData,
             HttpSession session,
             Model model) {
 
@@ -86,6 +96,11 @@ public class AssessmentController {
         VoiceDetectionService.VoiceAnalysisResult voiceResult = null;
         if (voiceAudio != null && !voiceAudio.trim().isEmpty()) {
             voiceResult = voiceDetectionService.analyzeVoiceFeatures(voiceAudio);
+        }
+        
+        MotionCaptureService.MotionAnalysisResult motionResult = null;
+        if (motionData != null && !motionData.trim().isEmpty()) {
+            motionResult = motionCaptureService.analyzeMotion(motionData);
         }
 
         String level = "minimal";
@@ -177,6 +192,11 @@ public class AssessmentController {
             record.setVoiceFeatures(gson.toJson(voiceResult.getFeatures()));
         }
         
+        if (motionResult != null) {
+            record.setMotionOverallScore(motionResult.getOverallScore());
+            record.setMotionData(gson.toJson(motionResult.getFeatures()));
+        }
+        
         assessmentRecordRepository.save(record);
 
         StringBuilder suggestionBuilder = new StringBuilder();
@@ -231,9 +251,11 @@ public class AssessmentController {
         result.setVoiceAnalysis(voiceResult);
         result.setAiEnhancement(aiEnhancement);
         result.setQuestionnaireCode(questionnaireCode);
+        result.setMotionAnalysis(motionResult);
 
         model.addAttribute("result", result);
 
         return "index";
     }
 }
+
