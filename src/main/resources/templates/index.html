@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>智能PHQ-9抑郁风险评估</title>
+    <title>智能PHQ-9抑郁风险评估 - AI驱动</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <style>
-        /* --- 全局与布局样式 --- */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f0f2f5;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: #333;
             margin: 0;
             padding: 20px;
@@ -21,16 +21,26 @@
             background-color: #ffffff;
             padding: 30px 40px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
             width: 100%;
-            max-width: 600px;
+            max-width: 800px;
         }
-        h1, h2 {
-            text-align: center;
+        h1, h2, h3 {
             color: #1a2a4c;
         }
-
-        /* --- 表单样式 --- */
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .ai-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
         .form-group {
             margin-bottom: 20px;
         }
@@ -61,11 +71,29 @@
             cursor: pointer;
             display: block;
             transition: all 0.2s ease-in-out;
+            font-size: 14px;
         }
         .radio-option input[type="radio"]:checked + label {
-            background-color: #4CAF50;
+            background-color: #667eea;
             color: white;
             font-weight: bold;
+        }
+        .sentiment-box {
+            background-color: #f0f4ff;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .sentiment-box textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
         }
         .submit-btn {
             width: 100%;
@@ -73,82 +101,135 @@
             font-size: 16px;
             font-weight: bold;
             color: #fff;
-            background-color: #007bff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.3s;
+            transition: transform 0.2s;
         }
         .submit-btn:hover {
-            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
         }
-
-        /* --- 结果展示样式 --- */
         .result-box {
             text-align: center;
-            margin-top: 20px;
         }
-
-        /* --- 可视化仪表盘样式 --- */
-        .gauge-container {
-            width: 200px;
-            height: 100px; /* 只显示半圆 */
-            margin: 20px auto;
-            position: relative;
-            overflow: hidden; /* 隐藏下半部分 */
+        .ai-insights {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
         }
-        .gauge {
-            width: 200px;
-            height: 200px; /* 整圆 */
-            border-radius: 50%;
-            background: conic-gradient(
-                    #4CAF50 0deg 36deg,    /* 0-4分 */
-                    #FFEB3B 36deg 108deg,  /* 5-9分 */
-                    #FF9800 108deg 180deg, /* 10-14分 */
-                    #F44336 180deg 234deg, /* 15-19分 */
-                    #B71C1C 234deg         /* 20-27分 */
-            );
-            position: relative;
-        }
-        .gauge::before { /* 创建内圈，形成圆环效果 */
-            content: '';
-            position: absolute;
-            width: 160px;
-            height: 160px;
-            background-color: #fff;
-            border-radius: 50%;
-            top: 20px;
-            left: 20px;
-        }
-        .gauge-center {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            text-align: center;
-            line-height: 200px; /* 垂直居中 */
-            font-size: 24px;
-            font-weight: bold;
+        .insight-card {
+            background-color: white;
             color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-        .gauge-center span {
+        .insight-card h4 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .ml-risk-score {
             display: inline-block;
-            transform-origin: 50% 100%; /* 以底部中心为旋转点 */
-            /* --score 是一个CSS变量，我们将在HTML中用Thymeleaf动态设置 */
-            transform: rotate(calc(var(--score) * (234 / 27) * 1deg - 117deg));
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
         }
-
-        /* --- 风险等级与建议样式 --- */
+        .risk-low { background-color: #4CAF50; color: white; }
+        .risk-medium { background-color: #FF9800; color: white; }
+        .risk-high { background-color: #F44336; color: white; }
         .level {
             font-size: 1.5em;
             font-weight: bold;
             margin: 10px 0;
         }
         .level.minimal { color: #4CAF50; }
-        .level.mild { color: #FFEB3B; }
+        .level.mild { color: #FFEB3B; color: #F57C00; }
         .level.moderate { color: #FF9800; }
         .level.moderately-severe { color: #F44336; }
         .level.severe { color: #B71C1C; }
-
+        .sentiment-result {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4CAF50;
+        }
+        .sentiment-negative {
+            background-color: #ffebee;
+            border-left-color: #F44336;
+        }
+        .recommendations {
+            text-align: left;
+            margin: 20px 0;
+        }
+        .recommendation-item {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            transition: transform 0.2s;
+        }
+        .recommendation-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .priority-critical {
+            border-left: 4px solid #B71C1C;
+            background-color: #ffebee;
+        }
+        .priority-high {
+            border-left: 4px solid #F44336;
+        }
+        .priority-medium {
+            border-left: 4px solid #FF9800;
+        }
+        .chart-container {
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .anomaly-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .trend-indicator {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+        .trend-improving {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        .trend-stable {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        .trend-worsening {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        .alert-box {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 2px solid #ef5350;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
         .suggestion-box {
             text-align: left;
             background-color: #eef2ff;
@@ -157,20 +238,18 @@
             border-radius: 5px;
             margin-top: 20px;
         }
-
-        /* --- 高风险警告框样式 --- */
-        .alert-box {
-            background-color: #ffebee;
-            color: #c62828;
-            border: 1px solid #ef5350;
-            border-radius: 8px;
-            padding: 20px;
-            margin-top: 20px;
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: transform 0.2s;
         }
-        .alert-box strong {
-            display: block;
-            font-size: 1.2em;
-            margin-bottom: 10px;
+        .back-link:hover {
+            transform: translateY(-2px);
         }
     </style>
 </head>
@@ -179,118 +258,253 @@
 <div class="container">
     <!-- 评估表单 -->
     <div th:if="${result == null}">
-        <h1>PHQ-9 抑郁风险评估</h1>
-        <p>在过去的两周里，您是否经常受到以下问题的困扰？请选择最符合您情况的选项。</p>
+        <h1>🧠 智能PHQ-9抑郁风险评估</h1>
+        <p style="text-align: center;">
+            <span class="ai-badge">🤖 AI + 机器学习驱动</span>
+        </p>
+        <p style="text-align: center;">在过去的两周里，您是否经常受到以下问题的困扰？请选择最符合您情况的选项。</p>
+        
         <form action="/submit" method="post">
-            <!-- 问题1 -->
             <div class="form-group">
                 <label>1. 做事时提不起劲或没有兴趣</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q1_0" name="q1" value="0" required><label for="q1_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q1_1" name="q1" value="1"><label for="q1_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q1_2" name="q1" value="2"><label for="q1_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q1_2" name="q1" value="2"><label for="q1_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q1_3" name="q1" value="3"><label for="q1_3">几乎每天</label></div>
                 </div>
             </div>
-            <!-- 问题2-9 (为简洁起见，此处省略，实际文件应包含所有问题，与问题1结构相同) -->
-            <div class="form-group"><label>2. 感到心情低落、沮丧或绝望</label>
+            
+            <div class="form-group">
+                <label>2. 感到心情低落、沮丧或绝望</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q2_0" name="q2" value="0" required><label for="q2_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q2_1" name="q2" value="1"><label for="q2_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q2_2" name="q2" value="2"><label for="q2_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q2_2" name="q2" value="2"><label for="q2_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q2_3" name="q2" value="3"><label for="q2_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>3. 入睡困难、睡不安稳或睡眠过多</label>
+            
+            <div class="form-group">
+                <label>3. 入睡困难、睡不安稳或睡眠过多</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q3_0" name="q3" value="0" required><label for="q3_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q3_1" name="q3" value="1"><label for="q3_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q3_2" name="q3" value="2"><label for="q3_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q3_2" name="q3" value="2"><label for="q3_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q3_3" name="q3" value="3"><label for="q3_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>4. 感到疲惫或没有活力</label>
+            
+            <div class="form-group">
+                <label>4. 感到疲惫或没有活力</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q4_0" name="q4" value="0" required><label for="q4_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q4_1" name="q4" value="1"><label for="q4_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q4_2" name="q4" value="2"><label for="q4_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q4_2" name="q4" value="2"><label for="q4_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q4_3" name="q4" value="3"><label for="q4_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>5. 食欲不振或暴饮暴食</label>
+            
+            <div class="form-group">
+                <label>5. 食欲不振或暴饮暴食</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q5_0" name="q5" value="0" required><label for="q5_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q5_1" name="q5" value="1"><label for="q5_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q5_2" name="q5" value="2"><label for="q5_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q5_2" name="q5" value="2"><label for="q5_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q5_3" name="q5" value="3"><label for="q5_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>6. 感觉自己很糟或觉得自己很失败，让自己或家人失望</label>
+            
+            <div class="form-group">
+                <label>6. 感觉自己很糟或觉得自己很失败，让自己或家人失望</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q6_0" name="q6" value="0" required><label for="q6_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q6_1" name="q6" value="1"><label for="q6_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q6_2" name="q6" value="2"><label for="q6_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q6_2" name="q6" value="2"><label for="q6_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q6_3" name="q6" value="3"><label for="q6_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>7. 对事物专注有困难，例如看报纸或看电视</label>
+            
+            <div class="form-group">
+                <label>7. 对事物专注有困难，例如看报纸或看电视</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q7_0" name="q7" value="0" required><label for="q7_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q7_1" name="q7" value="1"><label for="q7_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q7_2" name="q7" value="2"><label for="q7_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q7_2" name="q7" value="2"><label for="q7_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q7_3" name="q7" value="3"><label for="q7_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>8. 行动或说话速度变得缓慢或相反地感觉坐立不安、烦躁</label>
+            
+            <div class="form-group">
+                <label>8. 行动或说话速度变得缓慢或相反地感觉坐立不安、烦躁</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q8_0" name="q8" value="0" required><label for="q8_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q8_1" name="q8" value="1"><label for="q8_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q8_2" name="q8" value="2"><label for="q8_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q8_2" name="q8" value="2"><label for="q8_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q8_3" name="q8" value="3"><label for="q8_3">几乎每天</label></div>
                 </div>
             </div>
-            <div class="form-group"><label>9. 有不如死掉或用某种方式伤害自己的念头</label>
+            
+            <div class="form-group">
+                <label>9. 有不如死掉或用某种方式伤害自己的念头</label>
                 <div class="radio-group">
                     <div class="radio-option"><input type="radio" id="q9_0" name="q9" value="0" required><label for="q9_0">完全没有</label></div>
                     <div class="radio-option"><input type="radio" id="q9_1" name="q9" value="1"><label for="q9_1">有几天</label></div>
-                    <div class="radio-option"><input type="radio" id="q9_2" name="q9" value="2"><label for="q9_2">一半以上时间</label></div>
+                    <div class="radio-option"><input type="radio" id="q9_2" name="q9" value="2"><label for="q9_2">一半以上</label></div>
                     <div class="radio-option"><input type="radio" id="q9_3" name="q9" value="3"><label for="q9_3">几乎每天</label></div>
                 </div>
             </div>
 
-            <button type="submit" class="submit-btn">提交测评</button>
+            <div class="sentiment-box">
+                <h3>💬 AI情感分析（可选）</h3>
+                <p>请用您自己的话描述一下您最近的感受和心情，我们的AI将分析您的文字情感：</p>
+                <textarea name="sentimentText" placeholder="例如：最近总是感觉很累，对什么都提不起兴趣，晚上也睡不好..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">🚀 开始智能分析</button>
         </form>
     </div>
 
     <!-- 评估结果 -->
     <div th:if="${result != null}" class="result-box">
-        <h2>您的智能评估结果</h2>
+        <h1>🎯 您的智能评估结果</h1>
+        <p><span class="ai-badge">🤖 AI驱动的多维度分析</span></p>
 
-        <!-- 智能可视化仪表盘 -->
-        <div class="gauge-container">
-            <div class="gauge">
-                <div class="gauge-center"><span th:text="${result.totalScore}">0</span></div>
+        <p class="level" th:classappend="${result.level}">
+            PHQ-9得分：<strong th:text="${result.totalScore}">0</strong> / 27<br/>
+            风险等级：<span th:text="${result.levelText}">未知</span>
+        </p>
+
+        <!-- AI机器学习风险评分 -->
+        <div class="ai-insights">
+            <h3>🤖 机器学习智能风险评估</h3>
+            <div class="insight-card">
+                <h4>综合风险评分</h4>
+                <span class="ml-risk-score" 
+                      th:classappend="${result.mlRiskScore < 0.4 ? 'risk-low' : (result.mlRiskScore < 0.7 ? 'risk-medium' : 'risk-high')}">
+                    <span th:text="${#numbers.formatDecimal(result.mlRiskScore * 100, 1, 1)}">0</span>%
+                </span>
+                <p>风险等级：<strong th:text="${result.mlRiskLevel}">-</strong></p>
+                <small>基于多维度特征的机器学习预测模型</small>
             </div>
         </div>
 
-        <p class="level" th:classappend="${result.level}">风险等级：<span th:text="${result.levelText}">未知</span></p>
+        <!-- 情感分析结果 -->
+        <div th:if="${result.sentimentAnalysis != null and result.sentimentAnalysis.score != 0}" 
+             class="sentiment-result"
+             th:classappend="${result.sentimentAnalysis.sentiment == 'negative' ? 'sentiment-negative' : ''}">
+            <h4>📊 NLP情感分析结果</h4>
+            <p>情感倾向：<strong th:text="${result.sentimentAnalysis.sentimentText}">-</strong>
+               （得分：<span th:text="${#numbers.formatDecimal(result.sentimentAnalysis.score, 1, 2)}">0</span>）</p>
+            <p th:if="${not #lists.isEmpty(result.sentimentAnalysis.negativeWords)}">
+                检测到的消极词汇：<span th:text="${#strings.listJoin(result.sentimentAnalysis.negativeWords, '、')}"></span>
+            </p>
+            <p th:if="${not #lists.isEmpty(result.sentimentAnalysis.keywords)}">
+                关键情绪标签：<span th:text="${#strings.listJoin(result.sentimentAnalysis.keywords, '、')}"></span>
+            </p>
+        </div>
 
-        <!-- 智能个性化建议 -->
+        <!-- 用户聚类结果 -->
+        <div class="insight-card" th:if="${result.clusterResult != null}">
+            <h4>👥 智能分群分析</h4>
+            <p>您被归类为：<strong th:text="${result.clusterResult.clusterText}">-</strong></p>
+            <p th:text="${result.clusterResult.intervention}">-</p>
+        </div>
+
+        <!-- 趋势分析 -->
+        <div class="insight-card" th:if="${result.hasHistoricalData and result.trendAnalysis != null}">
+            <h4>📈 历史趋势分析</h4>
+            <p>
+                趋势方向：
+                <span class="trend-indicator" 
+                      th:classappend="${result.trendAnalysis.trend == 'improving' ? 'trend-improving' : (result.trendAnalysis.trend == 'worsening' ? 'trend-worsening' : 'trend-stable')}">
+                    <span th:text="${result.trendAnalysis.trendText}">-</span>
+                </span>
+            </p>
+            <p th:if="${result.trendAnalysis.predictedNextScore != null}">
+                预测下次评分：约 <span th:text="${#numbers.formatDecimal(result.trendAnalysis.predictedNextScore, 1, 0)}">0</span> 分
+            </p>
+            <div class="chart-container" th:if="${result.historicalScores != null and #lists.size(result.historicalScores) > 1}">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 异常检测警告 -->
+        <div class="anomaly-warning" th:if="${result.anomalyDetection != null and result.anomalyDetection.anomalous}">
+            <h4>⚠️ 答题模式提醒</h4>
+            <ul>
+                <li th:each="anomaly : ${result.anomalyDetection.anomalies}" th:text="${anomaly}"></li>
+            </ul>
+        </div>
+
+        <!-- 个性化建议 -->
         <div class="suggestion-box">
-            <h3>为您定制的建议</h3>
+            <h3>💡 传统评估建议</h3>
             <p th:utext="${#strings.replace(result.suggestion, '\n', '&lt;br/&gt;')}"></p>
         </div>
 
-        <!-- 高风险警告框 -->
-        <div th:if="${result.highRisk}" class="alert-box">
-            <strong>⚠️ 重要提醒：高风险信号</strong>
-            <p>您的测评结果显示出需要立即关注的风险。请不要独自面对，寻求帮助是勇敢和重要的第一步。</p>
-            <p>全国心理援助热线：12320 转 1</p>
+        <!-- AI智能推荐 -->
+        <div class="recommendations" th:if="${result.recommendations != null}">
+            <h3>🎯 AI智能干预推荐</h3>
+            <div th:each="rec : ${result.recommendations}" 
+                 class="recommendation-item"
+                 th:classappend="${rec.priorityClass}">
+                <h4 th:text="${rec.title}">-</h4>
+                <p th:text="${rec.description}">-</p>
+                <small>优先级：<span th:text="${rec.priorityText}">-</span></small>
+            </div>
         </div>
 
-        <a href="/" style="display: inline-block; margin-top: 20px; color: #007bff;">返回，重新测评</a>
+        <!-- 高风险警告 -->
+        <div th:if="${result.highRisk}" class="alert-box">
+            <strong>⚠️ 重要提醒：检测到高风险信号</strong>
+            <p>您的测评结果显示出需要立即关注的风险。请不要独自面对，寻求帮助是勇敢和重要的第一步。</p>
+            <p><strong>全国心理援助热线：400-161-9995（24小时）</strong></p>
+            <p>北京心理危机干预热线：010-82951332</p>
+        </div>
+
+        <a href="/" class="back-link">🔄 返回，重新测评</a>
     </div>
 </div>
+
+<script th:if="${result != null and result.historicalScores != null and #lists.size(result.historicalScores) > 1}">
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    const scores = [[${result.historicalScores}]].reverse();
+    const labels = scores.map((s, i) => `第${i+1}次`);
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'PHQ-9得分趋势',
+                data: scores,
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 27,
+                    title: {
+                        display: true,
+                        text: '得分'
+                    }
+                }
+            }
+        }
+    });
+</script>
 
 </body>
 </html>
