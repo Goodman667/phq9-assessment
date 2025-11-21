@@ -4,6 +4,8 @@ import com.example.phq9assessment.service.MachineLearningService;
 import com.example.phq9assessment.service.RecommendationService;
 import com.example.phq9assessment.service.SentimentAnalysisService;
 import com.example.phq9assessment.service.AnomalyDetectionService;
+import com.example.phq9assessment.service.VoiceDetectionService;
+import com.example.phq9assessment.service.OnlineAIService;
 
 import java.util.List;
 
@@ -24,6 +26,10 @@ public class AssessmentResult {
     
     private boolean hasHistoricalData;
     private List<Integer> historicalScores;
+    
+    private VoiceDetectionService.VoiceAnalysisResult voiceAnalysis;
+    private OnlineAIService.AIEnhancementResult aiEnhancement;
+    private String questionnaireCode;
 
     public int getTotalScore() {
         return totalScore;
@@ -135,5 +141,29 @@ public class AssessmentResult {
 
     public void setHistoricalScores(List<Integer> historicalScores) {
         this.historicalScores = historicalScores;
+    }
+
+    public VoiceDetectionService.VoiceAnalysisResult getVoiceAnalysis() {
+        return voiceAnalysis;
+    }
+
+    public void setVoiceAnalysis(VoiceDetectionService.VoiceAnalysisResult voiceAnalysis) {
+        this.voiceAnalysis = voiceAnalysis;
+    }
+
+    public OnlineAIService.AIEnhancementResult getAiEnhancement() {
+        return aiEnhancement;
+    }
+
+    public void setAiEnhancement(OnlineAIService.AIEnhancementResult aiEnhancement) {
+        this.aiEnhancement = aiEnhancement;
+    }
+
+    public String getQuestionnaireCode() {
+        return questionnaireCode;
+    }
+
+    public void setQuestionnaireCode(String questionnaireCode) {
+        this.questionnaireCode = questionnaireCode;
     }
 }

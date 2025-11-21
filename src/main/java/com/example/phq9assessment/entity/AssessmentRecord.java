@@ -61,9 +61,19 @@ public class AssessmentRecord {
     
     @Column(name = "anomaly_detected")
     private Boolean anomalyDetected;
+    
+    @Column(name = "questionnaire_code")
+    private String questionnaireCode;
+    
+    @Column(name = "voice_features", length = 1000)
+    private String voiceFeatures;
+    
+    @Column(name = "voice_emotion_score")
+    private Double voiceEmotionScore;
 
     public AssessmentRecord() {
         this.createdAt = LocalDateTime.now();
+        this.questionnaireCode = "PHQ-9";
     }
 
     public Long getId() {
@@ -208,5 +218,29 @@ public class AssessmentRecord {
 
     public void setAnomalyDetected(Boolean anomalyDetected) {
         this.anomalyDetected = anomalyDetected;
+    }
+
+    public String getQuestionnaireCode() {
+        return questionnaireCode;
+    }
+
+    public void setQuestionnaireCode(String questionnaireCode) {
+        this.questionnaireCode = questionnaireCode;
+    }
+
+    public String getVoiceFeatures() {
+        return voiceFeatures;
+    }
+
+    public void setVoiceFeatures(String voiceFeatures) {
+        this.voiceFeatures = voiceFeatures;
+    }
+
+    public Double getVoiceEmotionScore() {
+        return voiceEmotionScore;
+    }
+
+    public void setVoiceEmotionScore(Double voiceEmotionScore) {
+        this.voiceEmotionScore = voiceEmotionScore;
     }
 }

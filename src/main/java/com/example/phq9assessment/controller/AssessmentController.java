@@ -2,23 +2,26 @@ package com.example.phq9assessment.controller;
 
 import com.example.phq9assessment.model.AssessmentResult;
 import com.example.phq9assessment.entity.AssessmentRecord;
+import com.example.phq9assessment.entity.Questionnaire;
 import com.example.phq9assessment.repository.AssessmentRecordRepository;
 import com.example.phq9assessment.service.*;
+import com.google.gson.Gson;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpSession;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Controller
 public class AssessmentController {
 
+    private final Gson gson = new Gson();
+    
     @Autowired
     private AssessmentRecordRepository assessmentRecordRepository;
     
@@ -33,10 +36,29 @@ public class AssessmentController {
     
     @Autowired
     private RecommendationService recommendationService;
+    
+    @Autowired
+    private QuestionnaireService questionnaireService;
+    
+    @Autowired
+    private VoiceDetectionService voiceDetectionService;
+    
+    @Autowired
+    private OnlineAIService onlineAIService;
 
     @GetMapping("/")
     public String showForm(Model model) {
+        questionnaireService.initializeDefaultQuestionnaires();
+        List<Questionnaire> questionnaires = questionnaireService.getAllActiveQuestionnaires();
+        model.addAttribute("questionnaires", questionnaires);
+        model.addAttribute("selectedQuestionnaire", "PHQ-9");
         return "index";
+    }
+    
+    @GetMapping("/search-questionnaires")
+    @ResponseBody
+    public List<Questionnaire> searchQuestionnaires(@RequestParam(required = false) String keyword) {
+        return questionnaireService.searchQuestionnaires(keyword);
     }
 
     @PostMapping("/submit")
@@ -47,6 +69,8 @@ public class AssessmentController {
             @RequestParam("q7") int q7, @RequestParam("q8") int q8,
             @RequestParam("q9") int q9,
             @RequestParam(value = "sentimentText", required = false, defaultValue = "") String sentimentText,
+            @RequestParam(value = "voiceAudio", required = false) String voiceAudio,
+            @RequestParam(value = "questionnaireCode", required = false, defaultValue = "PHQ-9") String questionnaireCode,
             HttpSession session,
             Model model) {
 
@@ -58,6 +82,11 @@ public class AssessmentController {
 
         int totalScore = q1 + q2 + q3 + q4 + q5 + q6 + q7 + q8 + q9;
         int[] answers = {q1, q2, q3, q4, q5, q6, q7, q8, q9};
+        
+        VoiceDetectionService.VoiceAnalysisResult voiceResult = null;
+        if (voiceAudio != null && !voiceAudio.trim().isEmpty()) {
+            voiceResult = voiceDetectionService.analyzeVoiceFeatures(voiceAudio);
+        }
 
         String level = "minimal";
         if (totalScore >= 5 && totalScore <= 9) {
@@ -82,10 +111,17 @@ public class AssessmentController {
 
         SentimentAnalysisService.SentimentAnalysisResult sentimentResult = 
             sentimentAnalysisService.analyzeSentiment(sentimentText);
+        
+        OnlineAIService.AIEnhancementResult aiEnhancement = 
+            onlineAIService.enhanceSentimentAnalysis(sentimentText);
 
         double mlRiskScore = machineLearningService.calculateRiskScore(
             answers, sentimentText, sentimentResult.getScore()
         );
+        
+        if (voiceResult != null) {
+            mlRiskScore = (mlRiskScore * 0.7) + (Math.abs(voiceResult.getEmotionScore()) * 0.3);
+        }
 
         String mlRiskLevel;
         if (mlRiskScore < 0.2) {
@@ -134,6 +170,13 @@ public class AssessmentController {
         record.setSentimentScore(sentimentResult.getScore());
         record.setMlRiskScore(mlRiskScore);
         record.setAnomalyDetected(anomalyResult.isAnomalous());
+        record.setQuestionnaireCode(questionnaireCode);
+        
+        if (voiceResult != null) {
+            record.setVoiceEmotionScore(voiceResult.getEmotionScore());
+            record.setVoiceFeatures(gson.toJson(voiceResult.getFeatures()));
+        }
+        
         assessmentRecordRepository.save(record);
 
         StringBuilder suggestionBuilder = new StringBuilder();
@@ -184,6 +227,10 @@ public class AssessmentController {
                 .map(AssessmentRecord::getTotalScore)
                 .collect(Collectors.toList())
         );
+
+        result.setVoiceAnalysis(voiceResult);
+        result.setAiEnhancement(aiEnhancement);
+        result.setQuestionnaireCode(questionnaireCode);
 
         model.addAttribute("result", result);
 
